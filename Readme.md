@@ -3,9 +3,8 @@ title: Semantic Retrieval Engine
 emoji: 🔍
 colorFrom: blue
 colorTo: indigo
-sdk: gradio
-app_file: gradio_app.py
-pinned: false
+sdk: docker
+app_port: 7860
 ---
 
 # Semantic Retrieval Engine (V2 Basic)

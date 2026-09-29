@@ -25,3 +25,10 @@ build/
 # Uploads directory
 uploads/
 
+# Legacy committed virtualenv and share files
+Scripts/
+share/
+*.exe
+*.bz2
+
+
