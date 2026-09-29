@@ -22,5 +22,6 @@ build/
 # Editor or OS-specific files
 .vscode/
 
-# Virtual Environment
-env/
+# Uploads directory
+uploads/
+

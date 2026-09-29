@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Product Roadmap — Semantic Retrieval Engine{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="hero-content">
+    <div class="badge badge-primary mb-2">Technical Direction</div>
+    <h1 class="hero-title">Product Roadmap</h1>
+    <p class="hero-subtitle">
+      Architectural evolution of the Semantic Retrieval Engine: from lexical text matching to 
+      document-level vector search, hybrid retrieval, and grounded Retrieval-Augmented Generation.
+    </p>
+  </div>
+</section>
+
+<div class="roadmap-container">
+  
+  <!-- Phase 1: Current / V2 Basic -->
+  <div class="roadmap-card current-phase">
+    <div class="phase-header">
+      <div class="phase-meta">
+        <span class="phase-tag phase-tag-current">Current Version</span>
+        <h2 class="phase-title">V2 Basic — Document Semantic Retrieval</h2>
+      </div>
+      <span class="status-badge status-completed">Live &bull; Completed</span>
+    </div>
+    <p class="phase-desc">
+      Transition from college sentence matching to a modular, production-ready document retrieval engine 
+      with modern transformer embeddings and transparent in-memory vector storage.
+    </p>
+    <ul class="roadmap-feature-list">
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>Modern Sentence Embeddings:</strong>
+          <span>Upgraded to <code>all-MiniLM-L6-v2</code> with single-instance lifecycle loading.</span>
+        </div>
+      </li>
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>Document Ingestion:</strong>
+          <span>Text extraction and normalization pipeline supporting <code>.txt</code> and <code>.pdf</code> formats.</span>
+        </div>
+      </li>
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>Sliding-Window Document Chunking:</strong>
+          <span>Configurable chunk size and overlap preserving word boundaries and document origin metadata.</span>
+        </div>
+      </li>
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>In-Memory Vector Retrieval:</strong>
+          <span>Explicit cosine similarity calculation, top-K ranking, and score sorting without heavy frameworks.</span>
+        </div>
+      </li>
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>Preserved Classical Lexical Search:</strong>
+          <span>Exact keyword matching and POS-aware WordNet lemmatized retrieval maintained and modernized.</span>
+        </div>
+      </li>
+      <li class="feature-item completed">
+        <span class="feature-icon">✓</span>
+        <div class="feature-details">
+          <strong>Refined Developer UI:</strong>
+          <span>Minimalist, responsive web interface emphasizing search results, confidence scores, and chunk provenance.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Phase 2: Next / V2.1 -->
+  <div class="roadmap-card next-phase">
+    <div class="phase-header">
+      <div class="phase-meta">
+        <span class="phase-tag phase-tag-next">Next Release</span>
+        <h2 class="phase-title">V2.1 — Hybrid Retrieval & IR Evaluation</h2>
+      </div>
+      <span class="status-badge status-planned">Planned</span>
+    </div>
+    <p class="phase-desc">
+      Combines lexical keyword strengths with semantic vectors, introducing rigorous information retrieval metrics.
+    </p>
+    <ul class="roadmap-feature-list">
+      <li class="feature-item planned">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>BM25 Lexical Scoring:</strong>
+          <span>Probabilistic relevance scoring to capture exact technical terms, acronyms, and product IDs.</span>
+        </div>
+      </li>
+      <li class="feature-item planned">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Reciprocal Rank Fusion (RRF):</strong>
+          <span>Hybrid rank merging combining BM25 lexical scores with MiniLM semantic similarity vectors.</span>
+        </div>
+      </li>
+      <li class="feature-item planned">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Retrieval Evaluation Framework:</strong>
+          <span>Automated evaluation benchmarks measuring Precision@K, Recall@K, Mean Reciprocal Rank (MRR), and NDCG.</span>
+        </div>
+      </li>
+      <li class="feature-item planned">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Dynamic Chunk Boundary Optimization:</strong>
+          <span>Sentence-boundary and structural header-aware chunking strategies.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Phase 3: Future / V2.2 -->
+  <div class="roadmap-card future-phase">
+    <div class="phase-header">
+      <div class="phase-meta">
+        <span class="phase-tag phase-tag-future">Future Milestone</span>
+        <h2 class="phase-title">V2.2 — Retrieval-Augmented Generation (RAG)</h2>
+      </div>
+      <span class="status-badge status-future">Exploration</span>
+    </div>
+    <p class="phase-desc">
+      Synthesizing grounded answers from top-ranked chunks using frontier generative language models.
+    </p>
+    <ul class="roadmap-feature-list">
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Context Window Construction:</strong>
+          <span>Intelligent token-budget assembly of highest-ranked source chunks.</span>
+        </div>
+      </li>
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>LLM Integration (Gemini / OpenAI API):</strong>
+          <span>Direct generation of concise, fact-checked responses strictly grounded in ingested material.</span>
+        </div>
+      </li>
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Verifiable Source Attribution:</strong>
+          <span>Inline citations and clickable source chunk verification to prevent hallucinations.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Phase 4: Future / V3 -->
+  <div class="roadmap-card future-phase">
+    <div class="phase-header">
+      <div class="phase-meta">
+        <span class="phase-tag phase-tag-future">Long-Term Vision</span>
+        <h2 class="phase-title">V3 — Production IR Engine & Analytics</h2>
+      </div>
+      <span class="status-badge status-future">Vision</span>
+    </div>
+    <p class="phase-desc">
+      Enterprise scalability, persistent vector databases, re-ranking pipelines, and query refinement.
+    </p>
+    <ul class="roadmap-feature-list">
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Cross-Encoder Re-Ranking:</strong>
+          <span>Two-stage retrieval pipeline using cross-encoders to refine candidate chunk order.</span>
+        </div>
+      </li>
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Persistent Vector Database:</strong>
+          <span>Pluggable backend integration with Qdrant, Chroma, or pgvector for multi-tenant scalability.</span>
+        </div>
+      </li>
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Query Expansion & Reformulation:</strong>
+          <span>Hypothetical Document Embeddings (HyDE) and semantic synonyms to capture underspecified questions.</span>
+        </div>
+      </li>
+      <li class="feature-item future">
+        <span class="feature-icon">○</span>
+        <div class="feature-details">
+          <strong>Search Telemetry & Analytics:</strong>
+          <span>Latency tracking, query distribution insights, and zero-hit query detection.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+{% endblock %}

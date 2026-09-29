@@ -1,88 +1,327 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-  <title>Keyword-centric Text Analyzer</title>
-  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='style.css') }}">
+{% block title %}Search & Retrieval — Semantic Retrieval Engine{% endblock %}
 
-</head>
-
-<body>
-  <h3>Keyword-centric Text Analyzer</h3>
-  <div class="main_div">
-    <form action="/search" method="POST">
-      <label for="text">Enter Text:</label>
-      <textarea name="text" id="text" rows="5" cols="50">{{ input_text }}</textarea><br><br>
-      <label for="keywords">Enter Keywords (separated by commas):</label>
-      <input type="text" name="keywords" id="keywords" value="{{ input_keywords }}"><br><br>
-      <label for="choice">Select Option:</label>
-      <select name="choice" id="choice">
-        <option value="1" {% if choice=='1' %}selected{% endif %}>Basic Search</option>
-        <option value="2" {% if choice=='2' %}selected{% endif %}>Root word Search</option>
-        <option value="3" {% if choice=='3' %}selected{% endif %}>Context Search</option>
-      </select><br><br>
-      <input type="submit" value="Search">
-    </form>
+{% block content %}
+<section class="hero-section">
+  <div class="hero-content">
+    <h1 class="hero-title">Semantic Retrieval Engine</h1>
+    <p class="hero-subtitle">Search across documents using keyword, linguistic, and modern semantic retrieval.</p>
   </div>
+</section>
 
-  <!-- {% if sentences %}
-  <h2>Matching Sentences:</h2>
-  <ul>
-    {% for sentence in sentences %}
-    <li>{{ sentence }}</li>
-    {% endfor %}
-  </ul>
-  {% elif choice %}
-  <p>No matching sentences found.</p>
-  {% endif %} -->
-  <div class="results_div">
-    <h4>Output:</h4>
-    {% if sentences %}
-    <h2>Matching Sentences:</h2>
-    <ul>
-      {% for sentence in sentences %}
-      <li>{{ '- ' + sentence }}</li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    {% if choice %}
-    <p>No matching sentences found.</p>
-    {% else %}
-    <p>No sentences or choice provided.</p>
-    {% endif %}
-    {% endif %}
-  </div>
-<!-- <button onclick="openPopup()">Open Popup</button> -->
-<br>  
-<div id="popupContainer" style="display: none;">
-  <div class="overlay" onclick="closePopup()"></div>
-  <div class="popup">
-    <div class="results_div">
-      {% if sentences %}
-      <h2>Matching Sentences:</h2>
-      <ul>
-        {% for sentence in sentences %}
-        <li>{{ '- ' + sentence + '.' }}</li>
-        {% endfor %}
-      </ul>
-      {% else %}
-      {% if choice %}
-      <p>No matching sentences found.</p>
-      {% else %}
-      <p>No sentences or choice provided.</p>
-      {% endif %}
-      {% endif %}
-    </div>
+<!-- View Mode Switcher -->
+<div class="mode-tabs-container">
+  <div class="mode-tabs" role="tablist">
+    <button type="button" class="tab-btn {% if active_mode != 'direct' %}active{% endif %}" id="tab-doc-search" onclick="switchMode('doc')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      Document Collection Search
+    </button>
+    <button type="button" class="tab-btn {% if active_mode == 'direct' %}active{% endif %}" id="tab-direct-search" onclick="switchMode('direct')">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="21" y1="10" x2="3" y2="10"></line>
+        <line x1="21" y1="6" x2="3" y2="6"></line>
+        <line x1="21" y1="14" x2="3" y2="14"></line>
+        <line x1="21" y1="18" x2="7" y2="18"></line>
+      </svg>
+      Direct Paragraph / Sentence Mode
+    </button>
   </div>
 </div>
 
-<script>
-  function openPopup() {
-    document.getElementById('popupContainer').style.display = 'block';
-  }
+<!-- ================= DOCUMENT COLLECTION SEARCH MODE ================= -->
+<div id="section-doc-mode" style="{% if active_mode == 'direct' %}display: none;{% endif %}">
+  
+  <!-- Ingestion / Document Management Section -->
+  <section class="card mb-4" id="documents-section">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="card-title">Document Collection</h2>
+        <span class="card-subtitle">Upload text or PDF files to chunk and index into the in-memory vector store</span>
+      </div>
+      <div class="card-actions">
+        {% if indexed_docs %}
+          <form action="{{ url_for('clear_index') }}" method="POST" onsubmit="return confirm('Clear all indexed documents from memory?');" style="display:inline;">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Clear Collection</button>
+          </form>
+        {% endif %}
+        <form action="{{ url_for('load_sample_documents') }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-outline-secondary btn-sm" title="Load sample test cases for immediate search">
+            + Load Sample Docs
+          </button>
+        </form>
+      </div>
+    </div>
 
-  function closePopup() {
-    document.getElementById('popupContainer').style.display = 'none';
-  }
-</script>
-</html>
+    <div class="card-body">
+      <!-- Upload Drop Zone -->
+      <form action="{{ url_for('upload_document') }}" method="POST" enctype="multipart/form-data" id="upload-form" class="upload-zone">
+        <input type="file" name="file" id="file-input" class="file-input" accept=".txt,.pdf" onchange="handleFileSelect(this)">
+        <label for="file-input" class="upload-label" id="drop-label">
+          <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="upload-text">
+            <span class="upload-primary-text">Click to choose a file or drag & drop</span>
+            <span class="upload-secondary-text">Supported formats: <strong>.txt</strong>, <strong>.pdf</strong> (Up to 16MB)</span>
+          </div>
+          <span class="selected-filename" id="selected-filename-display" style="display:none;"></span>
+          <button type="submit" class="btn btn-primary btn-sm" id="upload-btn" style="display:none; margin-top: 10px;">
+            Ingest & Index Document
+          </button>
+        </label>
+      </form>
+
+      <!-- Indexed Documents Table / List -->
+      {% if indexed_docs %}
+        <div class="indexed-docs-wrapper mt-3">
+          <div class="indexed-header">
+            <span class="indexed-title">Currently Indexed Documents ({{ indexed_docs|length }} files, {{ total_chunks }} chunks)</span>
+          </div>
+          <ul class="doc-list">
+            {% for doc in indexed_docs %}
+              <li class="doc-item">
+                <div class="doc-info">
+                  <span class="doc-icon">
+                    {% if doc.metadata.format == 'pdf' %}
+                      📄
+                    {% else %}
+                      📝
+                    {% endif %}
+                  </span>
+                  <div class="doc-details">
+                    <span class="doc-name">{{ doc.source }}</span>
+                    <span class="doc-meta">
+                      {{ doc.chunk_count }} chunk{% if doc.chunk_count != 1 %}s{% endif %}
+                      {% if doc.metadata.num_pages %} &bull; {{ doc.metadata.num_pages }} page{% if doc.metadata.num_pages != 1 %}s{% endif %}{% endif %}
+                      &bull; {{ doc.metadata.char_length or '—' }} characters
+                    </span>
+                  </div>
+                </div>
+                <span class="badge badge-success">Indexed</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% else %}
+        <div class="empty-docs-note mt-2">
+          <p>No documents indexed yet. Upload a TXT/PDF document above or click <strong>Load Sample Docs</strong> to index test files immediately.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Document Search Section -->
+  <section class="card mb-4" id="search-section">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="card-title">Search Documents</h2>
+        <span class="card-subtitle">Retrieve relevant chunks using dense vector embeddings, exact keywords, or root-word lemmatization</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form action="{{ url_for('search_documents') }}" method="POST" id="search-form">
+        <!-- Search Query Bar -->
+        <div class="search-input-group">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input 
+              type="text" 
+              name="query" 
+              id="query-input" 
+              class="search-input" 
+              placeholder="Enter search query or concept (e.g. 'effective time management balance and difficulties')" 
+              value="{{ query or '' }}" 
+              required
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="btn btn-primary search-submit-btn" id="search-button">
+            <span class="btn-text">Search</span>
+            <span class="btn-spinner" style="display:none;"></span>
+          </button>
+        </div>
+
+        <!-- Retrieval Parameters -->
+        <div class="search-controls-row mt-3">
+          <div class="control-group">
+            <label for="method-select" class="control-label">Retrieval Method</label>
+            <select name="method" id="method-select" class="form-select">
+              <option value="semantic" {% if method == 'semantic' or not method %}selected{% endif %}>
+                Semantic Search (MiniLM Dense Embeddings + Cosine Similarity)
+              </option>
+              <option value="keyword" {% if method == 'keyword' %}selected{% endif %}>
+                Exact Keyword Search (Token Matching)
+              </option>
+              <option value="lemmatized" {% if method == 'lemmatized' %}selected{% endif %}>
+                Lemmatized Search (POS-Aware Root Word Matching)
+              </option>
+            </select>
+          </div>
+
+          <div class="control-group control-group-sm">
+            <label for="top-k-select" class="control-label">Top-K Results</label>
+            <select name="top_k" id="top-k-select" class="form-select">
+              <option value="3" {% if top_k == 3 %}selected{% endif %}>Top 3</option>
+              <option value="5" {% if top_k == 5 or not top_k %}selected{% endif %}>Top 5</option>
+              <option value="10" {% if top_k == 10 %}selected{% endif %}>Top 10</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Document Search Results Section -->
+  {% if search_executed %}
+    <section class="card mb-4" id="results-section">
+      <div class="card-header results-header">
+        <div>
+          <h2 class="card-title">Retrieved Results</h2>
+          <span class="results-stats">
+            {% if results %}
+              {{ results|length }} result{% if results|length != 1 %}s{% endif %} retrieved via 
+              <strong>{{ method|capitalize }} Retrieval</strong> for "<em>{{ query }}</em>"
+            {% else %}
+              No results found
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        {% if results %}
+          <div class="results-grid">
+            {% for item in results %}
+              <article class="result-card">
+                <header class="result-card-header">
+                  <div class="result-source-meta">
+                    <span class="badge badge-source">{{ item.source }}</span>
+                    <span class="result-chunk-id">Chunk #{{ item.chunk.chunk_index }}</span>
+                  </div>
+                  <div class="result-score-badge" title="Cosine Similarity Score">
+                    <span class="score-label">Score</span>
+                    <span class="score-value">{{ item.score }}</span>
+                  </div>
+                </header>
+
+                <div class="result-card-body">
+                  <p class="result-text">{{ item.chunk.text }}</p>
+                </div>
+
+                <footer class="result-card-footer">
+                  <details class="metadata-details">
+                    <summary class="metadata-summary">Metadata & Details</summary>
+                    <div class="metadata-content">
+                      <div><strong>Document ID:</strong> <code>{{ item.chunk.document_id }}</code></div>
+                      <div><strong>Chunk ID:</strong> <code>{{ item.chunk.chunk_id }}</code></div>
+                      <div><strong>Character Span:</strong> {{ item.chunk.metadata.start_char }} &ndash; {{ item.chunk.metadata.end_char }} ({{ item.chunk.metadata.char_length }} chars)</div>
+                    </div>
+                  </details>
+                </footer>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h3 class="empty-state-title">No matching document chunks found</h3>
+            <p class="empty-state-text">
+              Try adjusting your query, switching to <strong>Semantic Search</strong> for contextual matching, 
+              or uploading additional reference documents.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+
+<!-- ================= DIRECT PARAGRAPH / SENTENCE MODE ================= -->
+<div id="section-direct-mode" style="{% if active_mode != 'direct' %}display: none;{% endif %}">
+  
+  <section class="card mb-4">
+    <div class="card-header">
+      <div class="card-title-group">
+        <h2 class="card-title">Direct Sentence-Level Retrieval</h2>
+        <span class="card-subtitle">Paste raw text and query keywords directly (preserves original NLP test case workflow)</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <form action="{{ url_for('search_legacy') }}" method="POST">
+        <div class="form-group mb-3">
+          <label for="text" class="control-label">Input Paragraph / Document Text</label>
+          <textarea name="text" id="text" class="form-textarea" rows="6" placeholder="Paste full paragraph text here..." required>{{ input_text or '' }}</textarea>
+        </div>
+
+        <div class="form-group mb-3">
+          <label for="keywords" class="control-label">Target Keywords or Query Concepts (comma-separated)</label>
+          <input type="text" name="keywords" id="keywords" class="form-input" placeholder="e.g. time, difficult, schedule" value="{{ input_keywords or '' }}" required>
+        </div>
+
+        <div class="search-controls-row mb-3">
+          <div class="control-group">
+            <label for="choice" class="control-label">Retrieval Technique</label>
+            <select name="choice" id="choice" class="form-select">
+              <option value="1" {% if choice == '1' %}selected{% endif %}>Basic Search (Exact Token Matching)</option>
+              <option value="2" {% if choice == '2' %}selected{% endif %}>Root Word Search (POS-aware Lemmatization)</option>
+              <option value="3" {% if choice == '3' or not choice %}selected{% endif %}>Semantic Context Search (MiniLM Embeddings)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Run Sentence Retrieval</button>
+      </form>
+    </div>
+  </section>
+
+  {% if direct_executed %}
+    <section class="card mb-4">
+      <div class="card-header">
+        <h2 class="card-title">Sentence Retrieval Results</h2>
+        <span class="results-stats">
+          {% if sentences %}
+            {{ sentences|length }} matching sentence{% if sentences|length != 1 %}s{% endif %} found
+          {% else %}
+            No matching sentences found
+          {% endif %}
+        </span>
+      </div>
+
+      <div class="card-body">
+        {% if sentences %}
+          <ul class="sentence-results-list">
+            {% for item in sentences %}
+              <li class="sentence-result-item">
+                {% if item is mapping %}
+                  <div class="sentence-text">{{ item.sentence }}</div>
+                  <span class="badge badge-primary">Score: {{ item.score }}</span>
+                {% else %}
+                  <div class="sentence-text">{{ item }}</div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state">
+            <p class="empty-state-text">No matching sentences found for the specified keywords and retrieval criteria.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  {% endif %}
+
+</div>
+
+{% endblock %}
