@@ -1,4 +1,14 @@
+---
+title: Semantic Retrieval Engine
+emoji: 🔍
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+---
+
 # Semantic Retrieval Engine (V2 Basic)
+
 
 A modern, transparent Information Retrieval (IR) and semantic search system designed to index, chunk, and retrieve documents using classical lexical matching and modern transformer vector embeddings.
 
