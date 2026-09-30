@@ -1,21 +1,38 @@
-<!DOCTYPE html>
-<html>
+{% extends "base.html" %}
 
-<head>
-    <title>Search Results</title>
-</head>
+{% block title %}Search Results — Semantic Retrieval Engine{% endblock %}
 
-<body>
-    <h1>Search Results</h1>
+{% block content %}
+<section class="card mb-4 results-card" aria-label="Search Results">
+  <div class="card-header results-header">
+    <div class="results-header-left">
+      <h1 class="card-title">Retrieved Sentences</h1>
+      <div class="results-stats">
+        {% if sentences %}
+          <span class="results-count-badge">{{ sentences|length }} result{% if sentences|length != 1 %}s{% endif %}</span>
+        {% else %}
+          <span class="results-count-badge zero-count">0 results</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card-body">
     {% if sentences %}
-    <ul>
+      <ul class="sentence-results-list">
         {% for sentence in sentences %}
-        <li>{{ sentence }}</li>
+          <li class="sentence-result-item">
+            <div class="sentence-text">{{ sentence }}</div>
+          </li>
         {% endfor %}
-    </ul>
+      </ul>
     {% else %}
-    <p>No sentences found.</p>
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">🔍</div>
+        <h2 class="empty-state-title">No sentences found</h2>
+        <p class="empty-state-text">No matching content found for the specified query criteria.</p>
+      </div>
     {% endif %}
-</body>
-
-</html>
+  </div>
+</section>
+{% endblock %}
