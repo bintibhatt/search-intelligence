@@ -1,55 +1,150 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Semantic Retrieval Engine — High-performance document retrieval using dense transformer embeddings, exact keywords, and linguistic lemmatization.">
   <title>{% block title %}Semantic Retrieval Engine{% endblock %}</title>
+
+  <!-- Prevent Theme FOUC / Flash on page load -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("sre_theme");
+        if (stored === "dark" || stored === "light") {
+          document.documentElement.setAttribute("data-theme", stored);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <!-- Navigation Header -->
-  <header class="navbar">
+  <!-- Top Navigation Header -->
+  <header class="navbar" role="banner">
     <div class="nav-container">
-      <a href="{{ url_for('home') }}" class="brand-logo">
-        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          <path d="M11 8v6"></path>
-          <path d="M8 11h6"></path>
-        </svg>
+      <a href="{{ url_for('home') }}" class="brand-logo" aria-label="Semantic Retrieval Engine Home">
+        <span class="brand-icon-wrapper" aria-hidden="true">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.2" y2="16.2"></line>
+            <path d="M8 11h6"></path>
+            <path d="M11 8v6"></path>
+          </svg>
+        </span>
         <span class="brand-title">Semantic Retrieval Engine</span>
         <span class="version-badge">v2 basic</span>
       </a>
 
-      <nav class="nav-links">
-        <a href="{{ url_for('home') }}" class="nav-link {% if active_page == 'search' %}active{% endif %}">Search</a>
-        <a href="{{ url_for('roadmap') }}" class="nav-link {% if active_page == 'roadmap' %}active{% endif %}">Roadmap</a>
+      <nav class="nav-actions" aria-label="Main Navigation">
+        <div class="nav-links">
+          <a href="{{ url_for('home') }}" class="nav-link {% if active_page == 'search' %}active{% endif %}" {% if active_page == 'search' %}aria-current="page"{% endif %}>
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Search</span>
+          </a>
+          <a href="{{ url_for('roadmap') }}" class="nav-link {% if active_page == 'roadmap' %}active{% endif %}" {% if active_page == 'roadmap' %}aria-current="page"{% endif %}>
+            <svg class="nav-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>Roadmap</span>
+          </a>
+        </div>
+
+        <div class="nav-divider" aria-hidden="true"></div>
+
+        <!-- Theme Toggle Button -->
+        <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span class="theme-icon sun-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </span>
+          <span class="theme-icon moon-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </button>
       </nav>
     </div>
   </header>
 
-  <!-- Main Content Area -->
-  <main class="main-content">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
+  <!-- Flash Notification Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrapper" role="region" aria-label="Notifications">
         <div class="flash-container">
           {% for category, message in messages %}
             <div class="flash-alert flash-{{ category }}" role="alert">
+              <span class="flash-icon" aria-hidden="true">
+                {% if category == 'success' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                {% elif category == 'danger' or category == 'error' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                {% elif category == 'warning' %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                {% endif %}
+              </span>
               <span class="flash-text">{{ message }}</span>
-              <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss alert">&times;</button>
+              <button type="button" class="flash-close" onclick="this.closest('.flash-alert').remove()" aria-label="Dismiss notification">&times;</button>
             </div>
           {% endfor %}
         </div>
-      {% endif %}
-    {% endwith %}
+      </div>
+    {% endif %}
+  {% endwith %}
 
+  <!-- Main Content Body -->
+  <main class="main-content" id="main-content">
     {% block content %}{% endblock %}
   </main>
 
   <!-- Clean Minimalist Footer -->
-  <footer class="app-footer">
+  <footer class="app-footer" role="contentinfo">
     <div class="footer-container">
-      <p>Semantic Retrieval Engine &bull; Document-level Information Retrieval &bull; Modern Sentence Embeddings</p>
+      <div class="footer-left">
+        <span class="footer-brand">Semantic Retrieval Engine</span>
+        <span class="footer-dot">&bull;</span>
+        <span class="footer-desc">Document Information Retrieval &bull; Modern Sentence Embeddings</span>
+      </div>
+      <div class="footer-right">
+        <span class="footer-version">v2.0 Basic &bull; In-Memory Vector Store</span>
+      </div>
     </div>
   </footer>
 
