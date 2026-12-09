@@ -172,7 +172,7 @@ class TestV2RetrievalEngine(unittest.TestCase):
     def test_application_startup_and_health(self):
         res = self.client.get("/")
         self.assertEqual(res.status_code, 200)
-        self.assertIn(b"Semantic Retrieval Engine", res.data)
+        self.assertIn(b"Search Intelligence", res.data)
 
         health = self.client.get("/api/health")
         self.assertEqual(health.status_code, 200)

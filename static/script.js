@@ -1,5 +1,5 @@
 /**
- * Semantic Retrieval Engine - Frontend Interactivity
+ * Search Intelligence - Frontend Interactivity
  * Minimalist, accessible, framework-free interactions.
  */
 

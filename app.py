@@ -282,7 +282,7 @@ def health_check():
     """Deployment health check endpoint."""
     return jsonify({
         "status": "healthy",
-        "engine": "Semantic Retrieval Engine",
+        "engine": "Search Intelligence",
         "version": "2.0-basic",
         "model": app.config["EMBEDDING_MODEL_NAME"],
         "indexed_documents": vector_store.get_document_count(),

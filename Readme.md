@@ -1,5 +1,5 @@
 ---
-title: Semantic Retrieval Engine
+title: Search Intelligence
 emoji: 🔍
 colorFrom: blue
 colorTo: indigo
@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 ---
 
-# Semantic Retrieval Engine (V2 Basic)
+# Search Intelligence (V2 Basic)
 
 
 A modern, transparent Information Retrieval (IR) and semantic search system designed to index, chunk, and retrieve documents using classical lexical matching and modern transformer vector embeddings.
@@ -39,7 +39,7 @@ The project demonstrates the core engineering mechanics of search engines—from
 
 ## 1. Project Overview
 
-The **Semantic Retrieval Engine** is a portfolio-grade, document-level search platform built in Python and Flask. It allows users to ingest documents (`.txt` and `.pdf`), automatically split them into coherent chunks with preserved origin metadata, generate dense vector embeddings, and search across the document collection using three distinct retrieval paradigms:
+**Search Intelligence** is a portfolio-grade, document-level search platform built in Python and Flask. It allows users to ingest documents (`.txt` and `.pdf`), automatically split them into coherent chunks with preserved origin metadata, generate dense vector embeddings, and search across the document collection using three distinct retrieval paradigms:
 
 1. **Semantic Retrieval:** Dense vector retrieval comparing query embeddings against document chunk embeddings using cosine similarity.
 2. **Exact Keyword Retrieval:** Token-based lexical search matching exact term occurrences.
@@ -320,7 +320,7 @@ Expected response:
 
 ```json
 {
-  "engine": "Semantic Retrieval Engine",
+  "engine": "Search Intelligence",
   "indexed_documents": 1,
   "model": "all-MiniLM-L6-v2",
   "status": "healthy",
